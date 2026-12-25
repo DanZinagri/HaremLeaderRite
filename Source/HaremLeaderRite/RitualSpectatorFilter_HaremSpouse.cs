@@ -9,6 +9,8 @@ namespace HaremLeaderRite
 	{
 		// Defined in the required base mod (DanZinagri.HaremLeaderMeme).
 		public static MemeDef LeadersHarem;
+		public static IssueDef HaremLeaderMeme_HaremScope;
+		public static PreceptDef HaremLeaderMeme_HaremScope_FirstLeader;
 
 		static HaremRiteDefOf()
 		{
@@ -54,7 +56,33 @@ namespace HaremLeaderRite
 				return false;
 			}
 			Precept_Role role = ideo.GetRole(pawn);
-			return role != null && role.def.leaderRole;
+			if (role == null)
+			{
+				return false;
+			}
+			// Every harem privilege setting covers the first leader.
+			if (role.def.leaderRole)
+			{
+				return true;
+			}
+			// The rite's leader slot takes any role tagged "Leader" (e.g. VE Memes' triumvirs). They count here
+			// under every setting but first leader only. Other roles can't lead the rite, so they never count.
+			List<string> tags = role.def.roleTags;
+			return tags != null && tags.Contains("Leader") && !IsFirstLeaderOnly(ideo);
+		}
+
+		// Ideos saved before the harem privilege issue existed have no precept for it; the base mod treats that as first leader only.
+		private static bool IsFirstLeaderOnly(Ideo ideo)
+		{
+			List<Precept> precepts = ideo.PreceptsListForReading;
+			for (int i = 0; i < precepts.Count; i++)
+			{
+				if (precepts[i].def.issue == HaremRiteDefOf.HaremLeaderMeme_HaremScope)
+				{
+					return precepts[i].def == HaremRiteDefOf.HaremLeaderMeme_HaremScope_FirstLeader;
+				}
+			}
+			return true;
 		}
 	}
 }
